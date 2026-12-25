@@ -1,0 +1,295 @@
+{
+  "name": "Processo Seletivo RH",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "triggerAtDayOfMonth": 14,
+              "triggerAtHour": 9
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        -40
+      ],
+      "id": "2beac359-ca7d-48e3-9900-45e9cb1abc3f",
+      "name": "Dispara no dia 12/10/26 ás 9AM"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1GgmEPsxzCqUMX7-0KLhzsF6X17REQka3Xq1UAdNZGcY",
+          "mode": "list",
+          "cachedResultName": "Processo Seletivo",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GgmEPsxzCqUMX7-0KLhzsF6X17REQka3Xq1UAdNZGcY/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Candidatos",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1GgmEPsxzCqUMX7-0KLhzsF6X17REQka3Xq1UAdNZGcY/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.6,
+      "position": [
+        220,
+        -45
+      ],
+      "id": "c33568ce-a03a-496e-af40-ec86587a9b6d",
+      "name": "Candidatos",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "waSynoGIuSFUGJef",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "f1fcf6ab-a7c3-4ff7-b49d-5886b45699d9",
+              "leftValue": "={{ $json['Anos de Experiência '] }}",
+              "rightValue": 5,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            },
+            {
+              "id": "62d66738-054c-4436-83e8-fd0be468e0c1",
+              "leftValue": "={{ $json['Grau de Escolaridade'] }}",
+              "rightValue": "Superior",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        -45
+      ],
+      "id": "bed8af1a-62eb-4ca0-8db1-a3b5d16fe279",
+      "name": "Aprovado?"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        660,
+        -145
+      ],
+      "id": "45126716-6f52-48f7-85aa-2c4eca0210ca",
+      "name": "Para cada candidato"
+    },
+    {
+      "parameters": {
+        "fromEmail": "seu-email@gmail.com",
+        "toEmail": "={{ $json.Email }}",
+        "subject": "Você foi aprovado!",
+        "emailFormat": "text",
+        "text": "=Olá {{ $json.Nome.split(' ')[0] }}, tudo bem?\n\nVocê foi aprovado para a proxima fase do processo seletivo! \n\nParabéns!!!",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        -220
+      ],
+      "id": "037af445-7f0c-4773-b650-2c5ed3944f1a",
+      "name": "Envia email de aprovação",
+      "webhookId": "1f64f5ff-fb9c-4e2f-a16a-b158421875e4",
+      "credentials": {
+        "smtp": {
+          "id": "w4F5Neat80QOB9pV",
+          "name": "SMTP account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        -145
+      ],
+      "id": "ee8e43ca-20c1-40cf-9d44-ccaabfc2088a",
+      "name": "Aguardar 5s",
+      "webhookId": "d2f31317-e67e-4811-99d1-56ac93a94be3"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "Nome"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        660,
+        100
+      ],
+      "id": "a2cceebe-5acc-4e61-820a-fe3fcf25e49d",
+      "name": "Gera array de nomes"
+    },
+    {
+      "parameters": {
+        "fromEmail": "seu-email@gmail.com",
+        "toEmail": "seu-email@gmail.com",
+        "subject": "Candidatos Reprovados ",
+        "html": "=Olá Colaborador segue a relação dos candidatos reprovados no processo seletivo \n\n{{ $json.Nome.join('\\n') }}\n\nAtenciosamente",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        880,
+        105
+      ],
+      "id": "dcbe46bd-5c3a-4500-8033-266465b453c8",
+      "name": "Envia lista de candidatos reprovados",
+      "webhookId": "e4ae0485-952e-4df0-a937-3dc49a309d62",
+      "credentials": {
+        "smtp": {
+          "id": "w4F5Neat80QOB9pV",
+          "name": "SMTP account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Dispara no dia 12/10/26 ás 9AM": {
+      "main": [
+        [
+          {
+            "node": "Candidatos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Candidatos": {
+      "main": [
+        [
+          {
+            "node": "Aprovado?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aprovado?": {
+      "main": [
+        [
+          {
+            "node": "Para cada candidato",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Gera array de nomes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Para cada candidato": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Envia email de aprovação",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Envia email de aprovação": {
+      "main": [
+        [
+          {
+            "node": "Aguardar 5s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aguardar 5s": {
+      "main": [
+        [
+          {
+            "node": "Para cada candidato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gera array de nomes": {
+      "main": [
+        [
+          {
+            "node": "Envia lista de candidatos reprovados",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "21fb8ae6-0bdb-4287-a47e-0782be5daad5",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "59fdd40ac289028aecbc6b39f216ad2abdc10b91cf28805d25602839aa692542"
+  },
+  "id": "kTrm8rpOR2BzfdU9",
+  "tags": []
+}
